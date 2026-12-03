@@ -80,7 +80,7 @@ long GraphIO::getNumber ( ifstream &file ) {
        if ( !file.good() ) {
           return -1;
        }
-       while ( c != ' ' && c != '\n' && c!='\r' ) {
+       while ( file.good() && c != ' ' && c != '\n' && c!='\r' ) {
           number += c;
           c = file.get();
        }
