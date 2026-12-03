@@ -96,7 +96,7 @@ void Router::dequeueWire( PacketQueue &list ) {
 			p.setDelay ( 0 );
 			list.push ( p );
 		} else {
-			p.setDelay ( p.getDelay ( ) );
+			p.setDelay ( p.getDelay ( ) - 1 );
 			tmpList.push ( p );
 		}
 	}
