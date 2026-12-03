@@ -217,45 +217,41 @@ int Graph::findShortestPaths ( ) {
 }
 
 /*
-     Runs a check on every possible vertex to make sure it can reach everyother vertex.
+     Runs a DFS from vertex 0; the (undirected) graph is connected if it reaches every vertex.
 */
 int Graph::checkConnectivity ( ) {
      try {
+          int connected = 1;
           int * graphCheck = new int[graphNodes];
           for ( int i = 0; i < graphNodes; i ++ ) {
-               graphCheck[i] = INT_MAX;
+               graphCheck[i] = 0;
+          }
+          if ( graphNodes > 0 ) {
+               checkLocation ( 0 , graphCheck );
           }
           for ( int i = 0; i < graphNodes; i ++ ) {
-               checkLocation ( i , graphCheck );
-               if ( graphCheck[i] == 0 ) {
-                    return 0;
+               if ( !graphCheck[i] ) {
+                    connected = 0;
                }
           }
           delete [] graphCheck;
-          return 1;
+          return connected;
      } catch ( ... ) {
           return 0;
      }
 }
 
 /*
-     DFS check to make sure we can attain every vertex in the possible graph.
+     DFS: mark every vertex reachable from this one.
 */
 void Graph::checkLocation ( int from , int *&graphCheck ) {
-     int edge = INT_MAX;
-     graphCheck[from] = 0;
+     graphCheck[from] = 1;
 
      for ( int v =  0; v < graphNodes; v++ ) {
-          if ( v == from ) continue;
-          if ( getEdge ( from , v ) == 1 && graphCheck[v] == INT_MAX ) {
-               edge = 1;
+          if ( v != from && getEdge ( from , v ) == 1 && !graphCheck[v] ) {
                checkLocation ( v , graphCheck );
-          } else
-          if ( graphCheck[v] ==  1 ) {
-               edge = 1;
           }
      }
-     graphCheck[from] = edge;
 }
 
 /*
