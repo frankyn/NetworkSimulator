@@ -146,7 +146,7 @@ void GraphRouter::run ( ) {
 			totalTransmissionTime += tmp.getTime ( );
 			wireReadyPackets.pop ( tmp );
 			nextRouter = nextPath ( i, tmp.getDestination ( ) );
-			routers [ nextRouter ].enqueueIncoming ( tmp );	
+			if ( nextRouter >= 0 ) routers [ nextRouter ].enqueueIncoming ( tmp );	
 
 		}
 
@@ -177,7 +177,7 @@ void GraphRouter::run ( ) {
 				//Packet information
 				cout << tmp.toString ( );
 				*/
-				routers [ nextRouter ].enqueueIncoming ( tmp );
+				if ( nextRouter >= 0 ) routers [ nextRouter ].enqueueIncoming ( tmp );
 			}
 		}
 

@@ -3,6 +3,7 @@
 Graph::Graph ( ) {
      graphTable = NULL;
      minPathTable = NULL;
+     nextHopTable = NULL;
      graphNodes = 0;
      graphEdges = 0;
 }
@@ -30,12 +31,15 @@ int Graph::create ( int nodes ) {
           
           graphTable = new int*[graphNodes];
           minPathTable = new int*[graphNodes];
+          nextHopTable = new int*[graphNodes];
           for ( int i = 0; i < graphNodes; i++ ) {
                graphTable[i] = new int[graphNodes];
-               minPathTable[i] = new int[graphNodes];    
+               minPathTable[i] = new int[graphNodes];
+               nextHopTable[i] = new int[graphNodes];
                for ( int b = 0; b < graphNodes; b++ ) {
                     graphTable[i][b] = INT_MAX;
                     minPathTable[i][b] = INT_MAX;
+                    nextHopTable[i][b] = -1;
                }
           }
           
@@ -124,15 +128,19 @@ int Graph::clear ( ) {
                if ( graphTable[i] ) {
                     delete [] graphTable[i];
                     delete [] minPathTable[i];
+                    delete [] nextHopTable[i];
                     graphTable[i] = NULL;
                     minPathTable[i] = NULL;
+                    nextHopTable[i] = NULL;
                }
           }
           if ( graphTable ) {
                delete graphTable;
                delete minPathTable;
+               delete nextHopTable;
                graphTable = NULL;
                minPathTable = NULL;
+               nextHopTable = NULL;
           }
           graphNodes = 0;
           graphEdges = 0;
@@ -156,22 +164,12 @@ int Graph::size ( ) {
 }
 
 /*
-     Get Next Path from Source to Destination based on minPathTable
+     Get Next Path from Source to Destination based on nextHopTable
+     Returns -1 if there is no route from a to b.
 */
 
 int Graph::nextPath ( int a, int b ) {
-     if ( minPathTable[a][b] != INT_MAX ) {
-          return b;
-     }
-     int nextPath = -1;
-     int minPath = -1;
-     for ( int i = 0; i < size ( ); i ++ ) {
-          if ( minPathTable[a][i] != INT_MAX && i != a && minPath < minPathTable[a][i]) {
-               minPath = minPathTable[a][i];
-               nextPath = i;
-          }
-     }
-     return nextPath;
+     return nextHopTable[a][b];
 }
 
 /*
@@ -185,6 +183,7 @@ int Graph::findShortestPaths ( ) {
           for(i = 0;i<n;i++) {
                for(j = 0;j<n;j++) {
                     minPathTable[i][j] = ( i == j ) ? 0 : graphTable[i][j];
+                    nextHopTable[i][j] = ( minPathTable[i][j] != INT_MAX ) ? j : -1;
                }
           }
 
@@ -194,6 +193,7 @@ int Graph::findShortestPaths ( ) {
                          if(minPathTable[i][k]!=INT_MAX && minPathTable[k][j] != INT_MAX &&
                             minPathTable[i][j] > minPathTable[i][k] + minPathTable[k][j] ) {
                               minPathTable[i][j] = minPathTable[i][k] + minPathTable[k][j];
+                              nextHopTable[i][j] = nextHopTable[i][k];
                          }
                     }
                }
