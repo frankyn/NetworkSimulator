@@ -181,20 +181,20 @@ int Graph::findShortestPaths ( ) {
      try {
           int i,j,k,n = size ( );
 
+          //Start from the direct edges; a vertex is 0 away from itself.
+          for(i = 0;i<n;i++) {
+               for(j = 0;j<n;j++) {
+                    minPathTable[i][j] = ( i == j ) ? 0 : graphTable[i][j];
+               }
+          }
+
           for(k = 0;k<n;k++) {
                for(i = 0;i<n;i++) {
                     for(j = 0;j<n;j++) {
-                         if(graphTable[i][k]!=INT_MAX && graphTable[k][j] != INT_MAX)
-                              
-                              if ( minPathTable[i][j] > graphTable[i][k] + graphTable[k][j] ) {
-                                   minPathTable[i][j] = graphTable[i][k] + graphTable[k][j];
-                              } else {
-                                   minPathTable[i][j] = graphTable[i][j];
-                              }
-
-                              
-                         else
-                              minPathTable[i][j] = graphTable[i][j];
+                         if(minPathTable[i][k]!=INT_MAX && minPathTable[k][j] != INT_MAX &&
+                            minPathTable[i][j] > minPathTable[i][k] + minPathTable[k][j] ) {
+                              minPathTable[i][j] = minPathTable[i][k] + minPathTable[k][j];
+                         }
                     }
                }
                /*
