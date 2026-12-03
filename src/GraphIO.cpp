@@ -29,7 +29,7 @@ int GraphIO::read ( string filename ) {
                     if ( (i = getNumber(graphFile)) == -1 ) {
                          break;
                     }
-                    if ( !(b = getNumber(graphFile)) == -1 ) {
+                    if ( (b = getNumber(graphFile)) == -1 ) {
                          break;
                     }
                     setEdge ( i , b );
@@ -40,7 +40,7 @@ int GraphIO::read ( string filename ) {
           } else {
                cout<<"File could not be found.\n";
           }
-          return 1;
+          return 0;
      } catch ( ... ) {
           return 0;
      }
