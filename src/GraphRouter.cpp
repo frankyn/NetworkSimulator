@@ -155,7 +155,7 @@ void GraphRouter::run ( ) {
 		tmp.reset ( );
 		if ( outgoingSize > 0 ) {
 			tmp = routers [i].dequeueOutgoing ( );
-			tmpDelay = tmp.getSize ( ) / routers [ i ].getBandwidth ( );
+			tmpDelay = ( tmp.getSize ( ) + routers [ i ].getBandwidth ( ) - 1 ) / routers [ i ].getBandwidth ( );
 			if ( tmpDelay > 0 ) {
 				//Sudo delay the packet into the wire queue of the router.
 				tmp.setDelay ( tmpDelay ); 
@@ -214,7 +214,7 @@ void GraphRouter::createRouters ( ) {
 		routers = new Router [ size ( ) ];
 		for ( int i = 0; i < size ( ) ; i++ ) {
 			routers[i].setQueueSize ( maxQueueSize ) ;
-			routers[i].setBandwidth ( rand ( ) % 1001 ); //Bandwidth is set in kilobits ( 1000kbps = 1mbps )
+			routers[i].setBandwidth ( 1 + rand ( ) % 1000 ); //Bandwidth is set in kilobits ( 1000kbps = 1mbps )
 		}
 	}
 }
