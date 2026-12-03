@@ -132,7 +132,7 @@ int Router::getBandwidth ( ) {
 }
 
 float Router::getAvgLost ( ) {
-	return totalLost/totalTransmitted;
+	return totalTransmitted > 0 ? (float)totalLost / totalTransmitted : 0;
 }
 
 int Router::getPacketsLost ( ) {
