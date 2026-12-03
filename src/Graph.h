@@ -30,7 +30,7 @@ class Graph {
           int findShortestPaths ( );
           string toString ( );
      private:
-          int ** graphTable, ** minPathTable;
+          int ** graphTable, ** minPathTable, ** nextHopTable;
           int graphNodes, graphEdges;
 
           void checkLocation ( int , int*& );
