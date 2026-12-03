@@ -129,6 +129,7 @@ void GraphRouter::run ( ) {
 	int tmpDelay = 0;
 	Packet tmp;
 	PacketQueue wireReadyPackets;
+	createRouters ( ); //Routers may not exist yet if nothing has been sent.
 	totalTime++;
 	for ( int i = 0 ; i < size ( ); i++ ) {
 
