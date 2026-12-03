@@ -30,6 +30,7 @@ void GraphRouter::send ( int source , int destination ) {
 	Packet p;
 	p.setPath ( source, destination );
 	p.setSize ( rand() % 1001  );  // [ 0 , ( 1000 kilobits = 1mb ) ]
+	p.setTime ( totalTime ); //Tick the packet was sent, to measure completion time on arrival.
 	//need to use Poisson distrubution here...
 	routers [ source ].enqueueIncoming ( p );
 }
@@ -81,26 +82,26 @@ int GraphRouter::getMinLostPackets ( ) {
 /*
 	Calculate total of lost packets and then return the average lost across all routers.
 */
-int GraphRouter::getAvgLostPackets ( ) {
+float GraphRouter::getAvgLostPackets ( ) {
 	int totalLost = 0;
 	for ( int i = 0 ; i < size ( ) ; i++ ) {
 		totalLost += routers[i].getPacketsLost ( );
 	}
-	return totalLost;
+	return size ( ) > 0 ? (float)totalLost / size ( ) : 0;
 }
 
 /*
 	Calculate total transmission time for all possible packets
 */
 float GraphRouter::getAveragePacketTransmission ( ) {
-	return totalTransmissionTime / totalTime;
+	return getAvgTransmissionTime ( );
 }
 
 /*
 	Get Avg Transmission time for all packets sent.
 */
 float GraphRouter::getAvgTransmissionTime ( ) {
-	return totalTransmissionTime / totalTime;
+	return totalSuccessfulPackets > 0 ? (float)totalTransmissionTime / totalSuccessfulPackets : 0;
 }
 
 /*
@@ -136,14 +137,6 @@ void GraphRouter::run ( ) {
 		routers [i].dequeueWire ( wireReadyPackets );
 		//If there are any wireReadyPackets send them all to their next destinations.
 		while ( wireReadyPackets.size ( ) > 0 ) {
-			if ( tmp.getTime ( ) > maxTransmission ) {
-				maxTransmission = tmp.getTime ( );
-			}
-			if ( tmp.getTime ( ) < minTransmission ) {
-				minTransmission = tmp.getTime ( );
-			}
-
-			totalTransmissionTime += tmp.getTime ( );
 			wireReadyPackets.pop ( tmp );
 			nextRouter = nextPath ( i, tmp.getDestination ( ) );
 			routers [ nextRouter ].enqueueIncoming ( tmp );	
@@ -158,18 +151,9 @@ void GraphRouter::run ( ) {
 			tmpDelay = tmp.getSize ( ) / routers [ i ].getBandwidth ( );
 			if ( tmpDelay > 0 ) {
 				//Sudo delay the packet into the wire queue of the router.
-				tmp.setDelay ( tmpDelay ); 
-				tmp.setTime ( tmp.getTime ( ) + tmpDelay );
-				routers [ i ].enqueueWire ( tmp ); 
+				tmp.setDelay ( tmpDelay );
+				routers [ i ].enqueueWire ( tmp );
 			} else {
-				if ( tmp.getTime () > maxTransmission ) {
-					maxTransmission = tmp.getTime ( );
-				}
-				if ( tmp.getTime ( ) < minTransmission ) {
-					minTransmission = tmp.getTime ( );
-				}
-
-				totalTransmissionTime += tmp.getTime ( );
 				nextRouter = nextPath ( i, tmp.getDestination ( ) );
 				/*
 				//Next router #id
@@ -188,8 +172,16 @@ void GraphRouter::run ( ) {
 			//pop off next one in line.
 			tmp = routers [i].dequeueIncoming ( );
 			if ( i == tmp.getDestination ( ) ) {
-				//Packet made it to destination
+				//Packet made it to destination; record how long it took since it was sent.
 				totalSuccessfulPackets++;
+				tmpDelay = totalTime - tmp.getTime ( );
+				if ( tmpDelay > maxTransmission ) {
+					maxTransmission = tmpDelay;
+				}
+				if ( tmpDelay < minTransmission ) {
+					minTransmission = tmpDelay;
+				}
+				totalTransmissionTime += tmpDelay;
 				//cout << "Packet made it to its destination" << endl;
 			} else {
 				//Packet still in transit push into outgoing queue

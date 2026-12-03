@@ -18,7 +18,7 @@ class GraphRouter : public Graph {
 
 		int getMaxLostPackets ( );
 		int getMinLostPackets ( );
-		int getAvgLostPackets ( );
+		float getAvgLostPackets ( );
 
 		float getAvgTransmissionTime ( );
 		float getMaxTransmissionTime ( );
