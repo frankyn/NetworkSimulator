@@ -49,7 +49,7 @@ int Graph::create ( int nodes ) {
      Will set an edge in the graphTable;
 */
 void Graph::setEdge ( int from , int to ) {
-     if ( !graphTable[from][to] ) {
+     if ( graphTable[from][to] == INT_MAX ) {
           graphEdges++;
      }
      graphTable[from][to] = 1;
@@ -61,7 +61,7 @@ void Graph::setEdge ( int from , int to ) {
      Will set an edge with a weight
 */
 void Graph::setEdge ( int from, int to, int weight ) {
-     if ( !graphTable[from][to] ) {
+     if ( graphTable[from][to] == INT_MAX ) {
           graphEdges++;
      }
      graphTable[from][to] = weight;
@@ -72,11 +72,11 @@ void Graph::setEdge ( int from, int to, int weight ) {
      Remove an edge between from and to
 */
 void Graph::removeEdge ( int from , int to ) {
-     if ( graphTable[from][to] ) {
+     if ( graphTable[from][to] != INT_MAX ) {
          graphEdges--;
      }
-     graphTable[from][to] = 0;
-     graphTable[to][from] = 0;
+     graphTable[from][to] = INT_MAX;
+     graphTable[to][from] = INT_MAX;
 }
 /*
      Check if there is an edge between FROM->TO
@@ -266,7 +266,7 @@ string Graph::toString ( ) {
      stringstream outputParser;
      for ( int i = 0; i < graphNodes; i++ ) {
           for ( int b = i; b < graphNodes; b++ ) {
-               if ( b != i && getEdge ( i , b ) >= 0 ) {
+               if ( b != i && getEdge ( i , b ) != INT_MAX ) {
                     outputParser << i << " " << b << " -> " << getEdge ( i , b ) << endl;
                }
           }
