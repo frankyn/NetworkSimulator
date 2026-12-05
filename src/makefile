@@ -2,17 +2,18 @@ CC=g++
 CFLAGS=-c -Wall 
 EFLAGS=
 LDFLAGS= 
-SOURCES= main.cpp Graph.h Graph.cpp GraphIO.h GraphIO.cpp GraphRouter.h GraphRouter.cpp Router.h Router.cpp Packet.h Packet.cpp PacketQueue.h PacketQueue.cpp Poisson.h
+SOURCES= main.cpp Graph.cpp GraphIO.cpp GraphRouter.cpp Router.cpp Packet.cpp PacketQueue.cpp
 OBJECTS= $(SOURCES:.cpp=.o)
 EXECUTABLE= ../build/NetworkSimulator
 
 all: $(SOURCES) $(EXECUTABLE)
 
 clean: 
-	rm *.o
-	rm ../build/*
+	rm -f *.o
+	rm -f ../build/*
 
 $(EXECUTABLE): $(OBJECTS)
+	mkdir -p ../build
 	$(CC) $(LDFLAGS) $(OBJECTS) -o $@ $(EFLAGS)
 
 .cpp.o:

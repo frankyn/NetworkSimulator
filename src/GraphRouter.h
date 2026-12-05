@@ -1,12 +1,12 @@
 #include <iostream>
-#include "Graph.h"
+#include "GraphIO.h"
 #include "Router.h"
 #include "Packet.h"
 
 #ifndef GRAPH_ROUTER_HEADER
 #define GRAPH_ROUTER_HEADER
 using namespace std;
-class GraphRouter : public Graph {
+class GraphRouter : public GraphIO {
 	public:
 		GraphRouter ( int );
 		~GraphRouter ( );

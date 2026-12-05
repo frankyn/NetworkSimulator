@@ -2,7 +2,7 @@
 #include <iostream>
 #include "Packet.h"
 
-#ifndef PAKCET_QUEUE_HEADER
+#ifndef PACKET_QUEUE_HEADER
 #define PACKET_QUEUE_HEADER
 using namespace std;
 class PacketItem {

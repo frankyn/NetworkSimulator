@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <climits>
 #ifndef GRAPH_HEADER
 #define GRAPH_HEADER
 
