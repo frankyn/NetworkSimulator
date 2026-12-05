@@ -2,8 +2,24 @@
 #include "Graph.h"
 #include "GraphIO.h"
 #include "GraphRouter.h"
+#include "Poisson.h"
 
 using namespace std;
+
+/*
+     Number of packets a flow sends in one tick, drawn from the Poisson
+     distribution in Poisson.h (lambda = 0.5) by walking its CDF.
+*/
+int poissonArrivals ( ) {
+     double u = rand ( ) / ( RAND_MAX + 1.0 );
+     int k = 0;
+     double cdf = poissonFormula ( 0 );
+     while ( u >= cdf && k < 20 ) {
+          k++;
+          cdf += poissonFormula ( k );
+     }
+     return k;
+}
 
 int main ( int argc, char ** argv ) {
      if ( argc != 3 ) {
@@ -66,6 +82,7 @@ int main ( int argc, char ** argv ) {
 
      /*
           Randomly Select 20 source / destination pairs in the network and transmit create packets to transmit.
+          Packets per flow per tick follow a Poisson distribution (lambda = 0.5).
           Run for : 1000 seconds // 0 -> 1000 while i = 0 and i < 1000
           Total number of packets generated // need a counter for this.
           Total number of packets that reached destination
@@ -74,28 +91,15 @@ int main ( int argc, char ** argv ) {
           Max, min, and avg number of packets dropped at a router.
      */
 
+     int flows[20][2] = { { 20 , 15 }, { 1 , 149 }, { 24 , 32 }, { 35 , 89 }, { 9 , 15 }, { 15 , 7 }, { 11 , 25 }, { 17 , 52 }, { 97 , 12 }, { 105 , 50 },
+                          { 7 , 2 }, { 33 , 82 }, { 5 , 76 }, { 3 , 18 }, { 50 , 56 }, { 20 , 29 }, { 90 , 15 }, { 19 , 74 }, { 23 , 120 }, { 115 , 145 } };
      for ( int i = 0 ; i < 1000 ; i++ ) {
-          if ( ( rand() % 2 ) == 0 ) {
-              graphRouter.send ( 20 , 15 );
-              graphRouter.send ( 1 , 149 );
-              graphRouter.send ( 24 , 32 );
-              graphRouter.send ( 35 , 89 );
-              graphRouter.send ( 9 , 15 );
-              graphRouter.send ( 15 , 7 );
-              graphRouter.send ( 11 , 25 );
-              graphRouter.send ( 17 , 52 );
-              graphRouter.send ( 97 , 12 );
-              graphRouter.send ( 105 , 50 );
-              graphRouter.send ( 7 , 2 );
-              graphRouter.send ( 33 , 82 );
-              graphRouter.send ( 5 , 76 );
-              graphRouter.send ( 3 , 18 );
-              graphRouter.send ( 50 , 56 );
-              graphRouter.send ( 20 , 29 );
-              graphRouter.send ( 90 , 15 );
-              graphRouter.send ( 19 , 74 );
-              graphRouter.send ( 23 , 120 );
-              graphRouter.send ( 115 , 145 );
+          //Each flow sends a Poisson-distributed number of packets this tick.
+          for ( int f = 0 ; f < 20 ; f++ ) {
+               int packets = poissonArrivals ( );
+               for ( int p = 0 ; p < packets ; p++ ) {
+                    graphRouter.send ( flows[f][0] , flows[f][1] );
+               }
           }
           graphRouter.run ( );
      }
